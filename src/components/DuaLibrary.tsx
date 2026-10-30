@@ -156,9 +156,9 @@ export default function DuaLibrary({ visible, duas, removedCount, onAddPress, on
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={0}
-          style={{ flex: 1 }}
+          style={{ flex: 1, justifyContent: 'flex-end' }}
         >
-          {/* Backdrop fills space above the sheet — tap to dismiss; sheet scrolls. */}
+          {/* Backdrop above the sheet — tap to dismiss; sheet takes remaining space. */}
           <Pressable style={{ flex: 1 }} onPress={onClose} />
           <View style={styles.sheet}>
             <View style={styles.handle} />
@@ -261,12 +261,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    flex: 1,
     backgroundColor: '#162032',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: 1,
     borderTopColor: colors.goldDim,
+    maxHeight: '90%',
   },
   handle: {
     width: 36, height: 4, backgroundColor: colors.muted2, borderRadius: 2,
