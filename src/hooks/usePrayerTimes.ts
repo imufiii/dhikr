@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PrayerMethod, getCalculationMethod } from '../utils/prayerMethods';
+import { updateHomeScreenWidget } from '../utils/homeScreenWidget';
 
 const LOCATION_KEY = 'dhikr_coords';
 // Fallback coords (Mecca) so prayer times always show even without GPS
@@ -65,6 +66,7 @@ export function usePrayerTimes() {
       if (coordsRef.current) {
         const result = calcNextPrayer(coordsRef.current.lat, coordsRef.current.lng, methodRef.current);
         setNextPrayer(result);
+        updateHomeScreenWidget(result);
       }
     }, 60_000);
     return () => clearInterval(interval);
@@ -88,7 +90,9 @@ export function usePrayerTimes() {
       if (cached) {
         const coords = JSON.parse(cached);
         coordsRef.current = coords;
-        setNextPrayer(calcNextPrayer(coords.lat, coords.lng, methodRef.current));
+        const result = calcNextPrayer(coords.lat, coords.lng, methodRef.current);
+        setNextPrayer(result);
+        updateHomeScreenWidget(result);
       }
     } catch {}
 
@@ -99,7 +103,9 @@ export function usePrayerTimes() {
         setLocationDenied(true);
         if (!coordsRef.current) {
           coordsRef.current = FALLBACK;
-          setNextPrayer(calcNextPrayer(FALLBACK.lat, FALLBACK.lng, methodRef.current));
+          const result = calcNextPrayer(FALLBACK.lat, FALLBACK.lng, methodRef.current);
+          setNextPrayer(result);
+          updateHomeScreenWidget(result);
         }
         return;
       }
@@ -107,7 +113,9 @@ export function usePrayerTimes() {
       const coords = { lat: loc.coords.latitude, lng: loc.coords.longitude };
       coordsRef.current = coords;
       await AsyncStorage.setItem(LOCATION_KEY, JSON.stringify(coords));
-      setNextPrayer(calcNextPrayer(coords.lat, coords.lng, methodRef.current));
+      const result = calcNextPrayer(coords.lat, coords.lng, methodRef.current);
+      setNextPrayer(result);
+      updateHomeScreenWidget(result);
 
       try {
         const { schedulePrayerNotifications } = require('../utils/prayerScheduler');
@@ -116,7 +124,9 @@ export function usePrayerTimes() {
     } catch {
       if (!coordsRef.current) {
         coordsRef.current = FALLBACK;
-        setNextPrayer(calcNextPrayer(FALLBACK.lat, FALLBACK.lng, methodRef.current));
+        const result = calcNextPrayer(FALLBACK.lat, FALLBACK.lng, methodRef.current);
+        setNextPrayer(result);
+        updateHomeScreenWidget(result);
       }
     }
   }
