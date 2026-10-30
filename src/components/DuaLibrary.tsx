@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginBottom: 14, paddingHorizontal: 16,
+    marginBottom: 14, paddingHorizontal: 16, paddingTop: 16,
   },
   title: { fontSize: 24, color: colors.white, fontFamily: fonts.uiBold, marginBottom: 3 },
   subtitle: { fontSize: 12, color: colors.muted, fontFamily: fonts.ui },
