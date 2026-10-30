@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { Coordinates, CalculationMethod, PrayerTimes, Prayer } from 'adhan';
+import { Coordinates, PrayerTimes, Prayer } from 'adhan';
+import { PrayerMethod, getCalculationMethod } from './prayerMethods';
 
 const CHANNEL_ID = 'prayer-times';
 
@@ -29,7 +30,7 @@ export async function setupNotificationChannel() {
   } catch {}
 }
 
-export async function schedulePrayerNotifications(lat: number, lng: number) {
+export async function schedulePrayerNotifications(lat: number, lng: number, method: PrayerMethod = 'mwl') {
   try {
     const { status } = await Notifications.requestPermissionsAsync();
     if (status !== 'granted') return;
@@ -37,7 +38,7 @@ export async function schedulePrayerNotifications(lat: number, lng: number) {
     await Notifications.cancelAllScheduledNotificationsAsync();
 
     const coordinates = new Coordinates(lat, lng);
-    const params = CalculationMethod.MuslimWorldLeague();
+    const params = getCalculationMethod(method);
     const now = new Date();
 
     for (let day = 0; day < 7; day++) {

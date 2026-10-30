@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { UserDua } from '../constants/universalDuas';
 import { RoutineItem } from '../constants/routine';
+import { PrayerMethod } from '../utils/prayerMethods';
 
 export interface SessionRecord {
   phraseRo: string;
@@ -49,6 +50,7 @@ export interface DhikrState {
   showDuasBtn?: boolean;
   showMyDayBtn?: boolean;
   remindersEnabled?: boolean;
+  prayerMethod?: PrayerMethod;
 }
 
 const KEY = 'dhikr_state_v2';
