@@ -198,7 +198,6 @@ export default function DuaLibrary({ visible, duas, removedCount, onAddPress, on
             </View>
 
             <ScrollView
-              style={styles.list}
               contentContainerStyle={styles.listContent}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
