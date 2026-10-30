@@ -162,40 +162,6 @@ export default function DuaLibrary({ visible, duas, removedCount, onAddPress, on
           <Pressable style={{ flex: 1 }} onPress={onClose} />
           <View style={styles.sheet}>
             <View style={styles.handle} />
-            <View style={styles.headerRow}>
-              <View>
-                <Text style={styles.title}>Duas</Text>
-                <Text style={styles.subtitle}>{duas.length} saved · Qur’an &amp; hadith</Text>
-              </View>
-              <TouchableOpacity style={styles.addBtn} onPress={onAddPress} activeOpacity={0.7}>
-                <Text style={styles.addBtnText}>＋ Add</Text>
-              </TouchableOpacity>
-            </View>
-
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search duas…"
-              placeholderTextColor={colors.muted}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              returnKeyType="done"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-
-            <View style={styles.chipsWrap}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.chipsContent}
-              >
-                <Chip label="All" count={duas.length} value="all" />
-                {collections.map(c => (
-                  <Chip key={c.key} label={c.label} icon={c.icon} count={c.count} value={c.key} />
-                ))}
-              </ScrollView>
-            </View>
 
             <ScrollView
               style={styles.list}
@@ -203,7 +169,43 @@ export default function DuaLibrary({ visible, duas, removedCount, onAddPress, on
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
               bounces={false}
+              stickyHeaderIndices={[0, 1, 2]}
             >
+              <View style={styles.headerRow}>
+                <View>
+                  <Text style={styles.title}>Duas</Text>
+                  <Text style={styles.subtitle}>{duas.length} saved · Qur’an &amp; hadith</Text>
+                </View>
+                <TouchableOpacity style={styles.addBtn} onPress={onAddPress} activeOpacity={0.7}>
+                  <Text style={styles.addBtnText}>＋ Add</Text>
+                </TouchableOpacity>
+              </View>
+
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search duas…"
+                placeholderTextColor={colors.muted}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                returnKeyType="done"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+
+              <View style={styles.chipsWrap}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={styles.chipsContent}
+                  nestedScrollEnabled={true}
+                >
+                  <Chip label="All" count={duas.length} value="all" />
+                  {collections.map(c => (
+                    <Chip key={c.key} label={c.label} icon={c.icon} count={c.count} value={c.key} />
+                  ))}
+                </ScrollView>
+              </View>
               {showFeature && featured && (
                 <TouchableOpacity
                   style={styles.feature}
@@ -265,19 +267,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#162032',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 24,
     borderTopWidth: 1,
     borderTopColor: colors.goldDim,
     maxHeight: '90%',
   },
   handle: {
     width: 36, height: 4, backgroundColor: colors.muted2, borderRadius: 2,
-    alignSelf: 'center', marginBottom: 14,
+    alignSelf: 'center', marginBottom: 14, marginTop: 12, marginHorizontal: 16,
   },
   headerRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14,
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    marginBottom: 14, paddingHorizontal: 16,
   },
   title: { fontSize: 24, color: colors.white, fontFamily: fonts.uiBold, marginBottom: 3 },
   subtitle: { fontSize: 12, color: colors.muted, fontFamily: fonts.ui },
@@ -287,10 +287,10 @@ const styles = StyleSheet.create({
   searchInput: {
     backgroundColor: colors.muted2, borderWidth: 1, borderColor: colors.goldDim, color: colors.white,
     borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13, fontFamily: fonts.ui,
-    marginBottom: 12,
+    marginBottom: 12, marginHorizontal: 16,
   },
 
-  chipsWrap: { marginBottom: 12 },
+  chipsWrap: { marginBottom: 12, paddingHorizontal: 16 },
   chipsContent: { gap: 8, paddingRight: 8 },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   chipCountActive: { color: 'rgba(17,24,39,0.6)' },
 
   list: { flex: 1 },
-  listContent: { gap: 9, paddingBottom: 8 },
+  listContent: { gap: 9, paddingHorizontal: 16, paddingBottom: 24 },
 
   feature: {
     backgroundColor: 'rgba(201,168,76,0.13)',
