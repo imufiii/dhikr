@@ -267,7 +267,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     borderTopWidth: 1,
     borderTopColor: colors.goldDim,
-    maxHeight: '90%',
   },
   handle: {
     width: 36, height: 4, backgroundColor: colors.muted2, borderRadius: 2,
