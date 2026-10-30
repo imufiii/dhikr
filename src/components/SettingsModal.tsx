@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { colors, fonts } from '../constants/theme';
 import BarakahBudgetCard from './BarakahBudgetCard';
+import { PrayerMethod, PRAYER_METHODS } from '../utils/prayerMethods';
 
 const PRIVACY_URL = 'https://imufiii.github.io/dhikr/privacy.html';
 const TERMS_URL   = 'https://imufiii.github.io/dhikr/terms.html';
@@ -24,6 +25,8 @@ interface Props {
   setShowMyDayBtn: (v: boolean) => void;
   remindersEnabled: boolean;
   setRemindersEnabled: (v: boolean) => void;
+  prayerMethod: PrayerMethod;
+  setPrayerMethod: (m: PrayerMethod) => void;
   onManagePhrases: () => void;
   onHistory: () => void;
   onClose: () => void;
@@ -76,6 +79,7 @@ export default function SettingsModal({
   target, selectTarget,
   showDuasBtn, setShowDuasBtn, showMyDayBtn, setShowMyDayBtn,
   remindersEnabled, setRemindersEnabled,
+  prayerMethod, setPrayerMethod,
   onManagePhrases, onHistory, onClose,
 }: Props) {
   return (
@@ -107,6 +111,27 @@ export default function SettingsModal({
             <Text style={styles.sectionLabel}>Reminders</Text>
             <View style={styles.card}>
               <SwitchRow icon="⏰" bg="#1A2A3A" label="Daily reminders" sub="Gentle nudges for morning, evening & before sleep" value={remindersEnabled} onChange={setRemindersEnabled} last />
+            </View>
+
+            {/* Prayer Times Method */}
+            <Text style={styles.sectionLabel}>Prayer Times</Text>
+            <View style={styles.card}>
+              {Object.entries(PRAYER_METHODS).map(([key, label], idx) => (
+                <TouchableOpacity
+                  key={key}
+                  style={[
+                    styles.row,
+                    idx === Object.keys(PRAYER_METHODS).length - 1 && styles.rowLast,
+                    prayerMethod === key && styles.selectedRow,
+                  ]}
+                  onPress={() => setPrayerMethod(key as PrayerMethod)}
+                >
+                  <View style={[styles.methodCheckbox, prayerMethod === key && styles.methodCheckboxSelected]}>
+                    {prayerMethod === key && <Text style={styles.checkmark}>✓</Text>}
+                  </View>
+                  <Text style={styles.label}>{label}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
 
             {/* Target */}
@@ -281,5 +306,27 @@ const styles = StyleSheet.create({
     fontFamily: fonts.ui,
     letterSpacing: 1,
     marginBottom: 8,
+  },
+  methodCheckbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    borderColor: colors.muted2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  methodCheckboxSelected: {
+    backgroundColor: colors.gold,
+    borderColor: colors.gold,
+  },
+  checkmark: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#111C2A',
+  },
+  selectedRow: {
+    backgroundColor: 'rgba(201, 168, 76, 0.08)',
   },
 });

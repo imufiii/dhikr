@@ -32,6 +32,7 @@ import { usePrayerTimes } from '../hooks/usePrayerTimes';
 import { UNIVERSAL_DUAS, UserDua } from '../constants/universalDuas';
 import { RoutineItem } from '../constants/routine';
 import { enableReminders, disableReminders } from '../utils/reminders';
+import { PrayerMethod } from '../utils/prayerMethods';
 import NavIcon from '../components/NavIcon';
 
 const { width } = Dimensions.get('window');
@@ -76,6 +77,7 @@ export default function DhikrScreen() {
   const [showDuasBtn, setShowDuasBtn] = useState(true);
   const [showMyDayBtn, setShowMyDayBtn] = useState(true);
   const [remindersEnabled, setRemindersEnabled] = useState(false);
+  const [prayerMethod, setPrayerMethod] = useState<PrayerMethod>('mwl');
 
   const sessionStart = useRef(Date.now());
   const lastDateRef = useRef('');
@@ -116,6 +118,7 @@ export default function DhikrScreen() {
       setShowDuasBtn(s.showDuasBtn ?? true);
       setShowMyDayBtn(s.showMyDayBtn ?? true);
       setRemindersEnabled(s.remindersEnabled ?? false);
+      setPrayerMethod(s.prayerMethod ?? 'mwl');
       if (s.userDuas && s.userDuas.length > 0) {
         // Built-in dua metadata (titles, wording) always comes from code so it
         // stays current; only the user's own custom duas persist from storage.
@@ -153,8 +156,8 @@ export default function DhikrScreen() {
 
   useEffect(() => {
     if (!ready) return;
-    saveState({ phraseIndex, target, haptic, shake, history, todayCount, lastDate: lastDateRef.current, dailyTotals, phraseTotals, customPhrases, budgetCardShown, userDuas, removedBuiltInDuaIds, routineDate: todayString(), routineDone, routineDisabled, routineCustom, showDuasBtn, showMyDayBtn, remindersEnabled });
-  }, [phraseIndex, target, haptic, shake, history, todayCount, dailyTotals, phraseTotals, customPhrases, budgetCardShown, userDuas, removedBuiltInDuaIds, routineDone, routineDisabled, routineCustom, showDuasBtn, showMyDayBtn, remindersEnabled, ready]);
+    saveState({ phraseIndex, target, haptic, shake, history, todayCount, lastDate: lastDateRef.current, dailyTotals, phraseTotals, customPhrases, budgetCardShown, userDuas, removedBuiltInDuaIds, routineDate: todayString(), routineDone, routineDisabled, routineCustom, showDuasBtn, showMyDayBtn, remindersEnabled, prayerMethod });
+  }, [phraseIndex, target, haptic, shake, history, todayCount, dailyTotals, phraseTotals, customPhrases, budgetCardShown, userDuas, removedBuiltInDuaIds, routineDone, routineDisabled, routineCustom, showDuasBtn, showMyDayBtn, remindersEnabled, prayerMethod, ready]);
 
   useEffect(() => {
     const pct = target > 0 ? Math.min(count / target, 1) : 0;
@@ -585,6 +588,8 @@ export default function DhikrScreen() {
         setShowMyDayBtn={setShowMyDayBtn}
         remindersEnabled={remindersEnabled}
         setRemindersEnabled={handleReminders}
+        prayerMethod={prayerMethod}
+        setPrayerMethod={setPrayerMethod}
         onManagePhrases={() => { setShowSettings(false); setShowPhrases(true); }}
         onHistory={() => { setShowSettings(false); setShowHistory(true); }}
         onClose={() => setShowSettings(false)}
