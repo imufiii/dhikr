@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { PrayerMethod, getCalculationMethod } from '../utils/prayerMethods';
+import { updateHomeScreenWidget } from '../utils/homeScreenWidget';
 
 const LOCATION_KEY = 'dhikr_coords';
 // Fallback coords (Mecca) so prayer times always show even without GPS
@@ -15,12 +17,12 @@ function formatTime(date: Date) {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-function calcNextPrayer(lat: number, lng: number): NextPrayerInfo | null {
+function calcNextPrayer(lat: number, lng: number, method: PrayerMethod = 'mwl'): NextPrayerInfo | null {
   try {
     // Dynamic require keeps adhan errors isolated
-    const { Coordinates, CalculationMethod, PrayerTimes, Prayer } = require('adhan');
+    const { Coordinates, PrayerTimes, Prayer } = require('adhan');
     const coordinates = new Coordinates(lat, lng);
-    const params = CalculationMethod.MuslimWorldLeague();
+    const params = getCalculationMethod(method);
     const now = new Date();
     const times = new PrayerTimes(coordinates, now, params);
 
@@ -48,12 +50,12 @@ function calcNextPrayer(lat: number, lng: number): NextPrayerInfo | null {
 }
 
 export function usePrayerTimes() {
-  // Start with Mecca so something always shows immediately
   const [nextPrayer, setNextPrayer] = useState<NextPrayerInfo | null>(
     () => calcNextPrayer(FALLBACK.lat, FALLBACK.lng)
   );
   const [locationDenied, setLocationDenied] = useState(false);
   const coordsRef = useRef<{ lat: number; lng: number } | null>(null);
+  const methodRef = useRef<PrayerMethod>('mwl');
 
   useEffect(() => {
     init();
@@ -62,21 +64,35 @@ export function usePrayerTimes() {
   useEffect(() => {
     const interval = setInterval(() => {
       if (coordsRef.current) {
-        const result = calcNextPrayer(coordsRef.current.lat, coordsRef.current.lng);
+        const result = calcNextPrayer(coordsRef.current.lat, coordsRef.current.lng, methodRef.current);
         setNextPrayer(result);
+        updateHomeScreenWidget(result);
       }
     }, 60_000);
     return () => clearInterval(interval);
   }, []);
 
   async function init() {
+    // Load prayer method from storage
+    try {
+      const stateStr = await AsyncStorage.getItem('dhikr_state_v2');
+      if (stateStr) {
+        const state = JSON.parse(stateStr);
+        if (state.prayerMethod) {
+          methodRef.current = state.prayerMethod;
+        }
+      }
+    } catch {}
+
     // Show cached result immediately
     try {
       const cached = await AsyncStorage.getItem(LOCATION_KEY);
       if (cached) {
         const coords = JSON.parse(cached);
         coordsRef.current = coords;
-        setNextPrayer(calcNextPrayer(coords.lat, coords.lng));
+        const result = calcNextPrayer(coords.lat, coords.lng, methodRef.current);
+        setNextPrayer(result);
+        updateHomeScreenWidget(result);
       }
     } catch {}
 
@@ -85,10 +101,11 @@ export function usePrayerTimes() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         setLocationDenied(true);
-        // Still show prayer times using fallback
         if (!coordsRef.current) {
           coordsRef.current = FALLBACK;
-          setNextPrayer(calcNextPrayer(FALLBACK.lat, FALLBACK.lng));
+          const result = calcNextPrayer(FALLBACK.lat, FALLBACK.lng, methodRef.current);
+          setNextPrayer(result);
+          updateHomeScreenWidget(result);
         }
         return;
       }
@@ -96,17 +113,20 @@ export function usePrayerTimes() {
       const coords = { lat: loc.coords.latitude, lng: loc.coords.longitude };
       coordsRef.current = coords;
       await AsyncStorage.setItem(LOCATION_KEY, JSON.stringify(coords));
-      setNextPrayer(calcNextPrayer(coords.lat, coords.lng));
+      const result = calcNextPrayer(coords.lat, coords.lng, methodRef.current);
+      setNextPrayer(result);
+      updateHomeScreenWidget(result);
 
       try {
         const { schedulePrayerNotifications } = require('../utils/prayerScheduler');
-        schedulePrayerNotifications(coords.lat, coords.lng);
+        schedulePrayerNotifications(coords.lat, coords.lng, methodRef.current);
       } catch {}
     } catch {
-      // GPS failed — use fallback if nothing cached
       if (!coordsRef.current) {
         coordsRef.current = FALLBACK;
-        setNextPrayer(calcNextPrayer(FALLBACK.lat, FALLBACK.lng));
+        const result = calcNextPrayer(FALLBACK.lat, FALLBACK.lng, methodRef.current);
+        setNextPrayer(result);
+        updateHomeScreenWidget(result);
       }
     }
   }
